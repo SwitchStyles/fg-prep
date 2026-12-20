@@ -10,7 +10,7 @@ const fmt=n=>n===null?'—':Number(n.toFixed(4)).toLocaleString('en-US',{maximum
 const money=n=>n===undefined?'Not imported':n.toLocaleString('en-US',{style:'currency',currency:'USD'});
 const dateLabel=d=>new Date(d+'T12:00:00Z').toLocaleDateString('en-US',{timeZone:'UTC',weekday:'short',month:'short',day:'numeric'});
 const numInput=v=>v===''?null:Number(v);
-let store,state,view='daily',weekMode='build',preview=null,busy=false,failed=false,registration=null,build={version:'1.2.0',sha:'development',environment:'PRODUCTION'},onlineReady=false;
+let store,state,view='daily',weekMode='build',preview=null,busy=false,failed=false,registration=null,build={version:'1.2.1',sha:'development',environment:'PRODUCTION'},onlineReady=false;
 function tell(message,error=false){status.textContent=message;status.classList.toggle('error',error)}
 const appearanceQuery=matchMedia('(prefers-color-scheme: dark)');
 const systemAppearance=()=>matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';
@@ -22,7 +22,7 @@ function theme(){
  toggle.setAttribute('aria-label','Switch to '+target+' mode');toggle.title='Switch to '+target+' mode';
  document.querySelector('meta[name=theme-color]').content=appearance==='dark'?'#101216':'#f5f6f8';
 }
-function network(){$('network').textContent=navigator.onLine?'Online':'Offline'}
+function network(){const el=$('network');el.textContent=navigator.onLine?'Online':'Offline';el.dataset.online=String(navigator.onLine)}
 function disabled(){return busy||failed?' disabled':''}
 function nav(){document.querySelectorAll('nav button').forEach(b=>{b.setAttribute('aria-current',b.dataset.view===view?'page':'false');b.disabled=busy||failed});$('themeToggle').disabled=busy||failed}
 let rollingStart=null,manageStart=null,followingToday=false,calendarDay=localToday();
