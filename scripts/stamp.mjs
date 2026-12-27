@@ -1,10 +1,10 @@
 import {copyFileSync,mkdirSync,rmSync,readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 // Production artifact allowlist, not a recursive copy of the repository.
-export const SOURCE_TEST_SHA='db80eab1ab00ea62c1c16b74d91cf361c63e1fda';
+export const SOURCE_TEST_SHA='a29a280667415740a7660d6acc010cd6f75f9e74';
 const sha=process.env.BUILD_SHA||process.env.GITHUB_SHA||'local-production-build';
 if(!/^[a-zA-Z0-9-]{1,80}$/.test(sha))throw Error('Invalid build stamp');
-const publicAssets=['app.mjs','backup.mjs','calculator.mjs','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','import.mjs','index.html','manifest.webmanifest','module.mjs','storage.mjs','style.css'];
+const publicAssets=['app.mjs','backup.mjs','calculator.mjs','apple-touch-icon.png','favicon.ico','prep-production-favicon-r1.png','prep-production-touch-r1.png','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','import.mjs','index.html','manifest.webmanifest','module.mjs','storage.mjs','style.css'];
 rmSync('_site',{force:true,recursive:true});mkdirSync('_site',{recursive:true});
 for(const p of publicAssets)copyFileSync('public/'+p,'_site/'+p);
 writeFileSync('_site/version.json',JSON.stringify({version:'1.3.1',environment:'PRODUCTION',sha,sourceCommit:SOURCE_TEST_SHA},null,2)+'\n');

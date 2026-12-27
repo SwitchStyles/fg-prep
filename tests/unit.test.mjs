@@ -243,8 +243,8 @@ t('branding','manifest separates standard and maskable art without changing inst
 });
 t('branding','Apple Touch, favicon and header use the correct standard assets',()=>{
  const html=readFileSync('public/index.html','utf8');
- assert.match(html,/<link rel="apple-touch-icon" sizes="180x180" href="\.\/icon-180\.png">/);
- assert.match(html,/<link rel="icon" href="\.\/icon-192\.png">/);
+ assert.match(html,/<link rel="apple-touch-icon" sizes="180x180" href="\.\/prep-production-touch-r1\.png">/);
+ assert.match(html,/<link rel="icon" type="image\/png" sizes="192x192" href="\.\/prep-production-favicon-r1\.png">/);
  assert.match(html,/<div class="brand"><img src="\.\/icon-192\.png"/);
 });
 t('branding','all four artwork files are covered by the stamped manifest and offline worker',()=>{
@@ -259,7 +259,7 @@ t('branding','all four artwork files are covered by the stamped manifest and off
 
 // Six production promotion checks in addition to the 176 inherited Node checks.
 import certifiedDescriptor from './reference/certified-test/module.mjs';
-const certifiedSHA='db80eab1ab00ea62c1c16b74d91cf361c63e1fda';
+const certifiedSHA='a29a280667415740a7660d6acc010cd6f75f9e74';
 t('production','release stamp pins the certified source and exact production version',()=>{
  const version=JSON.parse(readFileSync('_site/version.json','utf8'));
  same(version,{version:'1.3.1',environment:'PRODUCTION',sha:'unit-test-stamp',sourceCommit:certifiedSHA});
@@ -289,9 +289,9 @@ t('production','deploy allowlist, least-privilege PR certification and exact-cou
  assert.match(deploy,/github\.repository == 'SwitchStyles\/fg-prep' && github\.ref == 'refs\/heads\/main'/);
  assert.match(deploy,/needs: \[regression\]/);assert.match(deploy,/node scripts\/verify-live\.mjs/);
  assert.match(certify,/pull_request:\s*\n\s*branches: \[main\]/);
- assert.match(certify,/name: Prep production certification/);assert.match(certify,/Require all 1167 checks/);
+ assert.match(certify,/name: Prep production certification/);assert.match(certify,/Require all 1168 checks/);
  assert.doesNotMatch(certify,/pages: write|id-token: write|deploy-pages/);
- assert.match(reg,/# tests 582/);assert.match(reg,/# pass 582/);
+ assert.match(reg,/# tests 583/);assert.match(reg,/# pass 583/);
  assert.match(readFileSync('scripts/check-browser-count.mjs','utf8'),/stats\.expected!==195/);
 });
 t('production','certified TEST schema migrates synthetic data with complete history, overlap and preferences',()=>{
@@ -314,7 +314,7 @@ t('production','exact TEST references and release artifact exclude fixtures and 
  };
  for(const [name,hash] of Object.entries(pinned))assert.equal(createHash('sha256').update(readFileSync('tests/reference/certified-test/'+name)).digest('hex'),hash,name);
  const m=JSON.parse(readFileSync('_site/asset-manifest.json','utf8'));
- same(m.assets.map(a=>a.path).sort(),['app.mjs','backup.mjs','calculator.mjs','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','import.mjs','index.html','manifest.webmanifest','module.mjs','storage.mjs','style.css','sw.js','version.json'].sort());
+ same(m.assets.map(a=>a.path).sort(),['app.mjs','backup.mjs','calculator.mjs','prep-production-favicon-r1.png','prep-production-touch-r1.png','apple-touch-icon.png','favicon.ico','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','import.mjs','index.html','manifest.webmanifest','module.mjs','storage.mjs','style.css','sw.js','version.json'].sort());
  for(const p of ['fixtures','sw-verify.js','tests','scripts'])assert.equal(existsSync('_site/'+p),false);
  for(const p of ['app.mjs','index.html','manifest.webmanifest'])assert.doesNotMatch(readFileSync('_site/'+p,'utf8'),/verify-update|sw-verify|\.\/fixtures\//);
 });

@@ -50,7 +50,7 @@ test('Duplicate restore rejected without revision change',async({page:p})=>{awai
 test('Cross-tab stale write blocked, newest data preserved',async({page:p,context})=>{await init(p);const other=await context.newPage();await load(other);await carry(p,'beef',1);await other.locator('#carry-beef').fill('9');await other.locator('#carry-beef').press('Tab');await expect(status(other)).toContainText('Newer data exists');await p.reload();await expect(p.locator('#carry-beef')).toHaveValue('1')});
 test('Forecast cancellation never changes storage',async({page:p})=>{await init(p);await preview(p,revised);await p.locator('[data-pick="'+start+'"]').check();await p.locator('#cancel-import').click();await expect(status(p)).toContainText('No data changed');await nav(p,'Daily');await expect(p.locator('[data-build=bacon]')).toHaveText('10')});
 // 8 offline, installation, responsive and update
-test('Manifest and local icon resources are installable',async({page:p,request})=>{await load(p);let m=await (await request.get('manifest.webmanifest')).json();expect(m.scope).toBe('./');expect(m.display).toBe('standalone');expect(m.icons.length).toBe(3);await expect(p.locator('link[rel=apple-touch-icon]')).toHaveAttribute('href','./icon-180.png');for(const i of m.icons)expect((await request.get(i.src)).ok()).toBeTruthy()});
+test('Manifest and local icon resources are installable',async({page:p,request})=>{await load(p);let m=await (await request.get('manifest.webmanifest')).json();expect(m.scope).toBe('./');expect(m.display).toBe('standalone');expect(m.icons.length).toBe(3);await expect(p.locator('link[rel=apple-touch-icon]')).toHaveAttribute('href','./prep-production-touch-r1.png');for(const i of m.icons)expect((await request.get(i.src)).ok()).toBeTruthy()});
 test('Offline reload and persisted entry',async({page:p,request})=>{await init(p);await worker(p);await control(request,'offline=1');await p.reload();await expect(status(p)).toHaveText('Saved locally');await carry(p,'beef',1.5);await p.reload();await expect(p.locator('#carry-beef')).toHaveValue('1.5');await expect(p.locator('[data-prep=beef]')).toHaveText('2')});
 test('Offline CSV import with downloaded fixture',async({page:p,request})=>{await load(p);await worker(p);await control(request,'offline=1');await preview(p);await p.locator('#select-all').click();await apply(p);await expect(p.locator('[data-prep=bacon]')).toHaveText('10')});
 test('Service worker cache scope preserves unrelated cache',async({page:p})=>{await load(p);await worker(p);await p.evaluate(async()=>{await caches.open('unrelated-test-calculator')});const keys=await p.evaluate(()=>caches.keys());expect(keys).toContain('unrelated-test-calculator');expect(keys.some(k=>k==='fg-prep-production-assets-browser-test-1')).toBeTruthy()});
@@ -328,7 +328,7 @@ const brandedIcons=[['icon-180.png',180],['icon-192.png',192],['icon-512.png',51
 test('Branding refresh actual decoded icon sizes, Apple Touch link and header artwork',async({page:p})=>{
  await load(p);
  await expect(p.locator('link[rel=apple-touch-icon]')).toHaveAttribute('sizes','180x180');
- await expect(p.locator('link[rel=apple-touch-icon]')).toHaveAttribute('href','./icon-180.png');
+ await expect(p.locator('link[rel=apple-touch-icon]')).toHaveAttribute('href','./prep-production-touch-r1.png');
  await expect(p.locator('.brand img')).toHaveAttribute('src','./icon-192.png');
  await expect.poll(()=>p.locator('.brand img').evaluate(i=>[i.complete,i.naturalWidth,i.naturalHeight])).toEqual([true,192,192]);
  for(const [path,size] of brandedIcons){
@@ -342,12 +342,16 @@ test('Branding refresh stamped update keeps saved values and serves every approv
  await expect.poll(()=>p.locator('.brand img').evaluate(i=>[i.complete,i.naturalWidth,i.naturalHeight])).toEqual([true,192,192]);
  const localHashes=await p.evaluate(async paths=>{
   const results={};for(const path of paths){const response=await fetch(path,{cache:'reload'});if(!response.ok)throw Error(path+' unavailable offline');const bytes=await response.arrayBuffer();results[path]=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),b=>b.toString(16).padStart(2,'0')).join('')}return results;
- },brandedIcons.map(x=>x[0]));
+ },[...brandedIcons.map(x=>x[0]),'prep-production-favicon-r1.png','prep-production-touch-r1.png','apple-touch-icon.png','favicon.ico']);
  expect(localHashes).toEqual({
   'icon-180.png':'17ec622959682bdfdf8f041dfe087ce0c59bbe482befb95bbde4d89de80bee32',
   'icon-192.png':'26f50aaff69f4c220b38f6b8f6a15fbb9ca8dbd7d2468126a1534f83b8465258',
   'icon-512.png':'4ef560be0d0c83de8a3fedfb07a861f11a751155876eb93da2cc65824f809b96',
-  'icon-maskable-512.png':'729adf105bb85565e07ee56cb323544ac6b93b8232a89eb33170b49f5f9ba753'
+  'icon-maskable-512.png':'729adf105bb85565e07ee56cb323544ac6b93b8232a89eb33170b49f5f9ba753',
+'prep-production-favicon-r1.png':'26f50aaff69f4c220b38f6b8f6a15fbb9ca8dbd7d2468126a1534f83b8465258',
+'prep-production-touch-r1.png':'17ec622959682bdfdf8f041dfe087ce0c59bbe482befb95bbde4d89de80bee32',
+'apple-touch-icon.png':'17ec622959682bdfdf8f041dfe087ce0c59bbe482befb95bbde4d89de80bee32',
+'favicon.ico':'eba48ae85176448954b92ac787668088f7dd1c305f32533dd42fa3db2236198e'
  });
 });
 
@@ -363,7 +367,7 @@ test('Production installation and diagnostic identity without demo links or simu
  await load(p);await expect(p).toHaveTitle('Prep Calculator');await expect(p.locator('.brand small')).toHaveText('v1.3.1');
  const manifest=await (await request.get('manifest.webmanifest')).json(),version=await (await request.get('version.json')).json();
  expect([manifest.name,manifest.short_name,manifest.id,manifest.start_url,manifest.scope,manifest.display]).toEqual(['Prep Calculator','Prep','./','./','./','standalone']);
- expect(version).toEqual({version:'1.3.1',environment:'PRODUCTION',sha:'browser-test-1',sourceCommit:'db80eab1ab00ea62c1c16b74d91cf361c63e1fda'});
+ expect(version).toEqual({version:'1.3.1',environment:'PRODUCTION',sha:'browser-test-1',sourceCommit:'a29a280667415740a7660d6acc010cd6f75f9e74'});
  await nav(p,'Import');await expect(p.locator('a[href*="fixtures/"]')).toHaveCount(0);
  await nav(p,'Settings');await expect(p.locator('#verify-update')).toHaveCount(0);await expect(p.locator('#cache-generation')).toHaveCount(0);await expect(p.locator('#check-update')).toBeVisible();
  expect((await request.get('fixtures/forecast.csv')).status()).toBe(404);expect((await request.get('sw-verify.js')).status()).toBe(404);
@@ -410,7 +414,7 @@ test('Baseline supplement: lowercase cambro header survives appearance change',a
  await init(p);await expect(p.locator('[data-item=beef] .unit-reference')).toHaveText('(1 cambro = 1 case)');await p.locator('#themeToggle').click();await expect(status(p)).toHaveText('Appearance saved');await expect(p.locator('[data-item=beef] .unit-reference')).toHaveText('(1 cambro = 1 case)');
 });
 test('Baseline supplement: contract and revision stay consistent in diagnostics',async({page:p})=>{
- await init(p);await nav(p,'Settings');await expect(p.locator('#app')).toContainText('Module contract: 1 · Schema: 1');await expect(p.locator('#app')).toContainText('Version 1.3.1');const v=await p.evaluate(()=>fetch('./version.json').then(r=>r.json()));expect(v).toEqual({version:'1.3.1',environment:'PRODUCTION',sha:'browser-test-1',sourceCommit:'db80eab1ab00ea62c1c16b74d91cf361c63e1fda'});
+ await init(p);await nav(p,'Settings');await expect(p.locator('#app')).toContainText('Module contract: 1 · Schema: 1');await expect(p.locator('#app')).toContainText('Version 1.3.1');const v=await p.evaluate(()=>fetch('./version.json').then(r=>r.json()));expect(v).toEqual({version:'1.3.1',environment:'PRODUCTION',sha:'browser-test-1',sourceCommit:'a29a280667415740a7660d6acc010cd6f75f9e74'});
 });
 const reportPanel=p=>p.locator('#report-panel');
 const reportText=p=>p.locator('#report-preview svg');
